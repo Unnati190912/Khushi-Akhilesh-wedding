@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2b0913">
+  <title>Khushi &amp; Akhilesh | Wedding Invitation</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="ambient-glow"></div>
+
+  <!-- OPENING COVER -->
+  <section id="cover" class="screen cover-screen">
+    <div class="frame"></div>
+
+    <div class="cover-content">
+      <p class="eyebrow">A celebration of love and togetherness</p>
+
+      <img
+        class="opening-logo"
+        src="assets/wedding-logo.webp"
+        alt="Khushi and Akhilesh wedding monogram"
+      >
+
+      <p class="invocation">॥ जय गीता श्याम ॥</p>
+
+      <p class="blessing">
+        By the grace and divine blessings of Ratna Bhagwan
+      </p>
+
+      <h1 class="couple-name cover-name">
+        Khushi <span>&amp;</span> Akhilesh
+      </h1>
+
+      <p class="cover-date">18 · 01 · 2027</p>
+
+      <button id="openInvitation" class="gold-button" type="button">
+        Open Invitation <span>✧</span>
+      </button>
+
+      <p class="cover-note">With love, we invite you to celebrate</p>
+    </div>
+  </section>
+
+  <!-- GATE -->
+  <section id="gateScreen" class="screen gate-screen" hidden>
+
+    <div class="gate-heading">
+      <p class="eyebrow">A beautiful beginning</p>
+      <h2>Two hearts, one journey</h2>
+    </div>
+
+    <div class="gate-panels">
+
+      <div class="gate-panel gate-left">
+        <img src="assets/khushi.jpg" alt="Bride Khushi">
+        <div class="gate-caption">
+          <span>THE BRIDE</span>
+          <h2>Khushi</h2>
+        </div>
+      </div>
+
+      <div class="gate-panel gate-right">
+        <img src="assets/groom.jpg" alt="Groom Akhilesh">
+        <div class="gate-caption">
+          <span>THE GROOM</span>
+          <h2>Akhilesh</h2>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="gate-note">Together begins forever</p>
+
+    <button id="enterInvitation" class="gold-button" type="button">
+      Enter Invitation
+    </button>
+  </section>
+
+  <!-- MAIN INVITATION -->
+  <main id="mainInvitation" hidden>
+
+    <!-- HERO -->
+    <section class="hero section reveal">
+      <div class="hero-inner">
+
+        <p class="invocation">॥ जय गीता श्याम ॥</p>
+
+        <img
+          class="hero-logo"
+          src="assets/wedding-logo.webp"
+          alt="Khushi and Akhilesh monogram"
+        >
+
+        <p class="eyebrow">With the blessings of our families</p>
+
+        <p class="hero-intro">Together with our loved ones</p>
+
+        <h1 class="couple-name hero-name">
+          Khushi <span>&amp;</span><br>Akhilesh
+        </h1>
+
+        <div class="ornament">✦</div>
+
+        <p class="hero-subtitle">
+          Request the pleasure of your company
+        </p>
+
+        <p class="hero-date">MONDAY · 18 JANUARY 2027</p>
+
+        <div class="hero-photo">
+          <img src="assets/couple.jpg" alt="Khushi and Akhilesh">
+        </div>
+
+        <a class="text-link" href="#scratchSection">
+          Discover the celebration ↓
+        </a>
+
+      </div>
+    </section>
+
+    <!-- SCRATCH CARD -->
+    <section id="scratchSection" class="scratch-section section reveal">
+
+      <p class="eyebrow">A little surprise awaits</p>
+      <h2 class="section-title">Scratch to Reveal</h2>
+
+      <p class="section-description">
+        Scratch below to discover the details of our special day.
+      </p>
+
+      <div class="scratch-wrap">
+        <div class="scratch-card">
+
+          <div class="scratch-under">
+            <span class="small-gold">SAVE THE DATE</span>
+            <h3>18 January 2027</h3>
+            <div class="scratch-line"></div>
+            <p>Wedding Reception</p>
+            <p>8:00 PM onwards</p>
+            <p class="scratch-venue">Samardha Jungle Resort, Bhopal</p>
+          </div>
+
+          <canvas
+            id="scratchCanvas"
+            aria-label="Scratch to reveal the wedding details">
+          </canvas>
+
+        </div>
+
+        <p id="scratchHint" class="scratch-hint">
+          Use your finger or mouse to scratch ✨
+        </p>
+      </div>
+    </section>
+
+    <!-- VENUE REVEAL -->
+    <div id="venueFullscreen" class="venue-fullscreen" aria-hidden="true">
+      <img src="assets/venue-reveal.jpg" alt="Wedding venue">
+
+      <div class="venue-shade"></div>
+
+      <div class="venue-reveal-text">
+        <p class="eyebrow">The celebration awaits</p>
+        <h2>See you at the<br>Jungle Resort</h2>
+        <p>18 January 2027 · 8:00 PM onwards</p>
+      </div>
+    </div>
+
+    <!-- COUPLE -->
+    <section class="portraits-section section reveal">
+
+      <p class="eyebrow">The beautiful couple</p>
+      <h2 class="section-title">Meet the Couple</h2>
+
+      <div class="portrait-grid">
+
+        <article class="portrait-card">
+          <div class="portrait-image">
+            <img src="assets/khushi.jpg" alt="Khushi">
+          </div>
+          <p class="portrait-role">THE BRIDE</p>
+          <h3>Khushi</h3>
+        </article>
+
+        <div class="portrait-heart">♡</div>
+
+        <article class="portrait-card">
+          <div class="portrait-image">
+            <img src="assets/groom.jpg" alt="Akhilesh">
+          </div>
+          <p class="portrait-role">THE GROOM</p>
+          <h3>Akhilesh</h3>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- FAMILIES -->
+    <section class="family-section section reveal">
+
+      <p class="eyebrow">With the blessings of our elders</p>
+      <h2 class="section-title">Our Families</h2>
+
+      <div class="family-grid">
+
+        <article class="family-card">
+          <span class="family-flower">✿</span>
+          <h3>Khushi</h3>
+
+          <p class="family-label">Granddaughter of</p>
+          <p>Late Smt. Radhadevi Raichandani</p>
+          <p>Late Shri Topandas Raichandani</p>
+
+          <div class="family-divider"></div>
+
+          <p class="family-label">Daughter of</p>
+          <p>Mrs. Sunita &amp; Mr. Dhanraj Raichandani</p>
+        </article>
+
+        <article class="family-card">
+          <span class="family-flower">✿</span>
+          <h3>Akhilesh</h3>
+
+          <p class="family-label">Son of</p>
+          <p>Mrs. Meena &amp; Mr. Rajkumar Chawla</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- EVENT -->
+    <section class="event-section section reveal">
+
+      <p class="eyebrow">Please join us</p>
+
+      <h2 class="script-heading">An Evening of Togetherness</h2>
+
+      <h3 class="event-heading">Wedding Reception</h3>
+
+      <div class="event-date">
+        <span>MONDAY</span>
+        <strong>18</strong>
+        <span>JANUARY 2027</span>
+      </div>
+
+      <p class="event-time">8:00 PM onwards</p>
+
+      <div class="event-venue">
+        <span class="venue-symbol">✧</span>
+        <h3>Samardha Jungle Resort</h3>
+        <p>Village Padariya, Samardha Forest Road</p>
+        <p>Bhopal</p>
+      </div>
+
+      <a
+        class="gold-button"
+        href="https://www.google.com/maps/search/?api=1&amp;query=Samardha+Jungle+Resort+Bhopal"
+        target="_blank"
+        rel="noopener noreferrer">
+        View Venue Location ↗
+      </a>
+
+    </section>
+
+    <!-- WELCOME -->
+    <section class="welcome-section section reveal">
+
+      <p class="eyebrow">Your presence will make it special</p>
+      <h2 class="section-title">Eager to Welcome You</h2>
+
+      <div class="welcome-names">
+        <p>Mrs. Astha Santosh Raichandani</p>
+        <p>Mrs. Himanshi Deepak Raichandani</p>
+        <p>Mr. Gaurav Raichandani</p>
+      </div>
+
+    </section>
+
+    <!-- RSVP -->
+    <section class="rsvp-section section reveal">
+
+      <p class="eyebrow">We look forward to seeing you</p>
+      <h2 class="section-title">With Warm Regards</h2>
+
+      <div class="rsvp-card">
+        <p class="family-label">RSVP</p>
+
+        <h3>Mrs. Pushpa Parasram Raichandani</h3>
+        <h3>Mrs. Madhu Rajkumar Raichandani</h3>
+
+        <a class="phone-link" href="tel:+919301133517">
+          ☎ +91 93011 33517
+        </a>
+      </div>
+
+    </section>
+
+    <!-- WITH LOVE -->
+    <section class="love-section section reveal">
+      <p class="eyebrow">A little love from the family</p>
+      <h2 class="script-heading">With Love</h2>
+      <p class="love-names">
+        Leesha · Aaditya · Meher · Granth · Prisha
+      </p>
+      <div class="ornament">✦</div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer section reveal">
+
+      <img
+        class="footer-logo"
+        src="assets/wedding-logo.webp"
+        alt="Khushi and Akhilesh wedding emblem"
+      >
+
+      <h2 class="couple-name footer-name">
+        Khushi <span>&amp;</span> Akhilesh
+      </h2>
+
+      <p class="footer-blessing">With love and blessings</p>
+
+      <div class="footer-address">
+        <p>Mrs. Sunita Dhanraj Raichandani</p>
+        <p>17 Durgesh Vihar, T.K. Road, Bhopal</p>
+        <p>Ganpati Mahadev</p>
+      </div>
+
+      <a href="tel:+919301133517" class="footer-contact">
+        +91 93011 33517
+      </a>
+
+      <p class="footer-date">18 JANUARY 2027</p>
+
+      <p class="copyright">
+        Made with love for a beautiful beginning ♡
+      </p>
+
+    </footer>
+
+  </main>
+
+  <!-- MUSIC CONTROL -->
+  <button
+    id="musicToggle"
+    class="music-toggle"
+    type="button"
+    aria-label="Play wedding music">
+
+    <span id="musicIcon">♫</span>
+    <span id="musicLabel">Play Music</span>
+  </button>
+
+  <audio
+    id="weddingMusic"
+    src="assets/wedding-music.mp3"
+    loop
+    preload="auto">
+  </audio>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
