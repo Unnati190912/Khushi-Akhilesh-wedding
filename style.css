@@ -1217,30 +1217,3 @@ body.hindi-mode .footer-date {
     transition-duration: .01ms !important;
   }
 }
-.language-switch {
-  position: fixed;
-  top: 18px;
-  right: 18px;
-  z-index: 9999;
-  display: flex;
-  gap: 4px;
-  padding: 5px;
-  border: 1px solid #c6a36a;
-  border-radius: 30px;
-  background: #210811;
-}
-
-.lang-btn {
-  border: none;
-  border-radius: 20px;
-  padding: 7px 12px;
-  background: transparent;
-  color: #ead6a8;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.lang-btn.active {
-  background: #c6a36a;
-  color: #210811;
-}
