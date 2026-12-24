@@ -1,574 +1,502 @@
 document.addEventListener("DOMContentLoaded", () => {
-
   const cover = document.getElementById("cover");
   const gateScreen = document.getElementById("gateScreen");
   const mainInvitation = document.getElementById("mainInvitation");
 
-  const openButton = document.getElementById("openInvitation");
-  const enterButton = document.getElementById("enterInvitation");
+  const openInvitation = document.getElementById("openInvitation");
+  const enterInvitation = document.getElementById("enterInvitation");
 
-  const audio = document.getElementById("weddingMusic");
+  const music = document.getElementById("weddingMusic");
   const musicToggle = document.getElementById("musicToggle");
   const musicIcon = document.getElementById("musicIcon");
   const musicLabel = document.getElementById("musicLabel");
 
   const scratchCanvas = document.getElementById("scratchCanvas");
   const scratchHint = document.getElementById("scratchHint");
+  const scratchCtx = scratchCanvas.getContext("2d");
+
   const venueFullscreen = document.getElementById("venueFullscreen");
 
-  let scratchContext = null;
-  let scratchStarted = false;
+  const fireworksCanvas = document.getElementById("fireworksCanvas");
+  const fireworksCtx = fireworksCanvas.getContext("2d");
+
+  let currentLanguage = "en";
+  let musicPlaying = false;
   let scratchRevealed = false;
-  let pointerDown = false;
-  let resizeTimer = null;
+  let scratchMoveCount = 0;
+  let scratching = false;
+  let scratchReady = false;
+
+  let fireworksRunning = false;
+  let fireworksStartTime = 0;
+  let fireworksFrame = null;
+  let particles = [];
+
   let venueTimer = null;
 
-  // =====================================
-  // MUSIC
-  // =====================================
+  /* ----------------------------------
+     LANGUAGE SWITCH
+  ---------------------------------- */
+
+  function changeLanguage(language) {
+    currentLanguage = language;
+
+    document.documentElement.lang = language;
+    document.body.classList.toggle("hindi-mode", language === "hi");
+
+    document.querySelectorAll("[data-en][data-hi]").forEach(element => {
+      // innerHTML preserves intentional line breaks in the venue reveal.
+      element.innerHTML =
+        language === "hi" ? element.dataset.hi : element.dataset.en;
+    });
+
+    document.querySelectorAll(".lang-btn").forEach(button => {
+      const isActive = button.dataset.lang === language;
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+  }
+
+  document.querySelectorAll(".lang-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      changeLanguage(button.dataset.lang);
+    });
+  });
+
+  /* ----------------------------------
+     MUSIC
+  ---------------------------------- */
 
   function updateMusicButton() {
-
-    const playing = !audio.paused;
-
-    musicIcon.textContent = playing ? "♫" : "♪";
-    musicLabel.textContent = playing ? "Pause Music" : "Play Music";
+    musicIcon.textContent = musicPlaying ? "♫" : "♪";
+    musicLabel.textContent = musicPlaying
+      ? (currentLanguage === "hi" ? "संगीत रोकें" : "Pause Music")
+      : (currentLanguage === "hi" ? "संगीत चलाएँ" : "Play Music");
 
     musicToggle.setAttribute(
       "aria-label",
-      playing ? "Pause wedding music" : "Play wedding music"
+      musicPlaying ? "Pause wedding music" : "Play wedding music"
     );
 
+    musicToggle.classList.toggle("playing", musicPlaying);
   }
 
   async function playMusic() {
+    if (!music) return;
 
     try {
-
-      await audio.play();
-      updateMusicButton();
-
+      await music.play();
+      musicPlaying = true;
     } catch (error) {
-
-      updateMusicButton();
-
+      musicPlaying = false;
       console.warn(
-        "Music could not start. Check assets/wedding-music.mp3.",
+        "Music could not start. Check the audio file path and format.",
         error
       );
-
     }
 
+    updateMusicButton();
   }
 
   function pauseMusic() {
-
-    audio.pause();
+    music.pause();
+    musicPlaying = false;
     updateMusicButton();
-
   }
 
   musicToggle.addEventListener("click", () => {
-
-    if (audio.paused) {
+    if (music.paused) {
       playMusic();
     } else {
       pauseMusic();
     }
-
   });
 
-  audio.addEventListener("play", updateMusicButton);
-  audio.addEventListener("pause", updateMusicButton);
-
-  audio.addEventListener("error", () => {
-    console.error(
-      "Audio file missing or unsupported. Expected assets/wedding-music.mp3"
-    );
+  music.addEventListener("play", () => {
+    musicPlaying = true;
+    updateMusicButton();
   });
 
-  updateMusicButton();
+  music.addEventListener("pause", () => {
+    musicPlaying = false;
+    updateMusicButton();
+  });
 
+  music.addEventListener("error", () => {
+    musicPlaying = false;
+    updateMusicButton();
+    console.error("Audio file not found or unsupported:", music.currentSrc);
+  });
 
-  // =====================================
-  // OPENING COVER
-  // =====================================
+  /* ----------------------------------
+     COVER TO GATE
+  ---------------------------------- */
 
-  openButton.addEventListener("click", () => {
-
-    // Browsers generally require a user action
-    // before allowing audio playback.
-
-    playMusic();
-
+  openInvitation.addEventListener("click", () => {
     cover.classList.add("screen-exit");
 
+    // Start music directly from the user's tap.
+    playMusic();
+
     window.setTimeout(() => {
-
       cover.hidden = true;
-
       gateScreen.hidden = false;
       gateScreen.classList.add("screen-enter");
-
-    }, 550);
-
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }, 450);
   });
 
+  /* ----------------------------------
+     GATE OPENING
+  ---------------------------------- */
 
-  // =====================================
-  // OPEN THE GATE
-  // =====================================
-
-  enterButton.addEventListener("click", () => {
-
-    if (gateScreen.classList.contains("is-opening")) {
-      return;
-    }
+  enterInvitation.addEventListener("click", () => {
+    if (gateScreen.classList.contains("is-opening")) return;
 
     gateScreen.classList.add("is-opening");
-    enterButton.disabled = true;
 
     window.setTimeout(() => {
-
       gateScreen.hidden = true;
-
       mainInvitation.hidden = false;
+      mainInvitation.classList.add("screen-enter");
 
-      window.scrollTo({
-        top: 0,
-        behavior: "auto"
-      });
+      window.scrollTo({ top: 0, behavior: "auto" });
 
-      initializeScratchCard();
-      initializeRevealAnimations();
-
-    }, 1450);
-
+      setupScratchCanvas();
+      setupScrollReveal();
+    }, 1380);
   });
 
+  /* ----------------------------------
+     SCRATCH CARD SETUP
+  ---------------------------------- */
 
-  // =====================================
-  // SCRATCH CARD INITIALIZATION
-  // =====================================
-
-  function initializeScratchCard() {
-
-    if (
-      !scratchCanvas ||
-      scratchStarted ||
-      scratchRevealed
-    ) {
-      return;
-    }
+  function setupScratchCanvas() {
+    if (scratchReady || !scratchCanvas) return;
 
     const rect = scratchCanvas.getBoundingClientRect();
 
-    if (!rect.width || !rect.height) {
-      return;
+    if (!rect.width || !rect.height) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    scratchCanvas.width = Math.round(rect.width * dpr);
+    scratchCanvas.height = Math.round(rect.height * dpr);
+
+    scratchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const gradient = scratchCtx.createLinearGradient(
+      0, 0, rect.width, rect.height
+    );
+
+    gradient.addColorStop(0, "#d5b779");
+    gradient.addColorStop(.5, "#f0dfb7");
+    gradient.addColorStop(1, "#b99455");
+
+    scratchCtx.fillStyle = gradient;
+    scratchCtx.fillRect(0, 0, rect.width, rect.height);
+
+    scratchCtx.fillStyle = "rgba(255,255,255,.30)";
+    scratchCtx.font = "16px Georgia";
+    scratchCtx.textAlign = "center";
+    scratchCtx.textBaseline = "middle";
+
+    scratchCtx.fillText(
+      currentLanguage === "hi" ? "✧ यहाँ खुरचें ✧" : "✧ SCRATCH HERE ✧",
+      rect.width / 2,
+      rect.height / 2
+    );
+
+    scratchCtx.globalCompositeOperation = "source-over";
+    scratchReady = true;
+  }
+
+  function getScratchPosition(event) {
+    const rect = scratchCanvas.getBoundingClientRect();
+
+    return {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top
+    };
+  }
+
+  function scratchAt(event) {
+    if (!scratching || scratchRevealed || !scratchReady) return;
+
+    event.preventDefault();
+
+    const position = getScratchPosition(event);
+
+    scratchCtx.globalCompositeOperation = "destination-out";
+    scratchCtx.beginPath();
+    scratchCtx.arc(position.x, position.y, 25, 0, Math.PI * 2);
+    scratchCtx.fill();
+
+    scratchMoveCount++;
+
+    if (scratchMoveCount % 6 === 0) {
+      checkScratchProgress();
+    }
+  }
+
+  function checkScratchProgress() {
+    const width = scratchCanvas.width;
+    const height = scratchCanvas.height;
+
+    const pixels = scratchCtx.getImageData(
+      0, 0, width, height
+    ).data;
+
+    let transparentPixels = 0;
+    let totalPixels = 0;
+
+    for (let i = 3; i < pixels.length; i += 4) {
+      totalPixels++;
+
+      if (pixels[i] < 80) {
+        transparentPixels++;
+      }
     }
 
-    scratchStarted = true;
+    const progress = transparentPixels / totalPixels;
 
-    const pixelRatio = Math.min(
-      window.devicePixelRatio || 1,
-      2
-    );
+    if (progress > 0.38) {
+      revealScratch();
+    }
+  }
 
-    scratchCanvas.width = Math.round(
-      rect.width * pixelRatio
-    );
+  function revealScratch() {
+    if (scratchRevealed) return;
 
-    scratchCanvas.height = Math.round(
-      rect.height * pixelRatio
-    );
+    scratchRevealed = true;
+    scratching = false;
 
-    scratchContext = scratchCanvas.getContext(
-      "2d",
-      { willReadFrequently: true }
-    );
+    scratchCanvas.style.opacity = "0";
+    scratchCanvas.style.pointerEvents = "none";
 
-    scratchContext.setTransform(
-      pixelRatio,
-      0,
-      0,
-      pixelRatio,
-      0,
-      0
-    );
+    scratchHint.textContent = currentLanguage === "hi"
+      ? "आपके लिए ढेरों शुभकामनाएँ! ✨"
+      : "A beautiful celebration awaits! ✨";
 
-    // Champagne gold surface.
+    window.setTimeout(showVenueReveal, 650);
+  }
 
-    const gradient = scratchContext.createLinearGradient(
-      0,
-      0,
-      rect.width,
-      rect.height
-    );
+  scratchCanvas.addEventListener("pointerdown", event => {
+    if (scratchRevealed || !scratchReady) return;
 
-    gradient.addColorStop(0, "#a87c42");
-    gradient.addColorStop(0.35, "#ead7aa");
-    gradient.addColorStop(0.65, "#b68b50");
-    gradient.addColorStop(1, "#7c552f");
+    scratching = true;
 
-    scratchContext.fillStyle = gradient;
+    if (scratchCanvas.setPointerCapture) {
+      scratchCanvas.setPointerCapture(event.pointerId);
+    }
 
-    scratchContext.fillRect(
-      0,
-      0,
-      rect.width,
-      rect.height
-    );
+    scratchAt(event);
+  });
 
-    // Decorative texture.
+  scratchCanvas.addEventListener("pointermove", scratchAt);
 
-    scratchContext.fillStyle = "rgba(255,255,255,0.12)";
+  scratchCanvas.addEventListener("pointerup", () => {
+    scratching = false;
+  });
 
-    for (let i = 0; i < 180; i++) {
+  scratchCanvas.addEventListener("pointercancel", () => {
+    scratching = false;
+  });
 
-      const x = Math.random() * rect.width;
-      const y = Math.random() * rect.height;
+  /* ----------------------------------
+     VENUE REVEAL
+  ---------------------------------- */
 
-      scratchContext.beginPath();
+  function showVenueReveal() {
+    venueFullscreen.classList.add("show");
+    venueFullscreen.setAttribute("aria-hidden", "false");
 
-      scratchContext.arc(
+    startFireworks();
+
+    if (venueTimer) {
+      clearTimeout(venueTimer);
+    }
+
+    venueTimer = window.setTimeout(() => {
+      venueFullscreen.classList.remove("show");
+      venueFullscreen.setAttribute("aria-hidden", "true");
+      venueTimer = null;
+    }, 4500);
+  }
+
+  /* ----------------------------------
+     FIREWORKS
+  ---------------------------------- */
+
+  function resizeFireworksCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    fireworksCanvas.width = Math.round(window.innerWidth * dpr);
+    fireworksCanvas.height = Math.round(window.innerHeight * dpr);
+
+    fireworksCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener("resize", resizeFireworksCanvas);
+  resizeFireworksCanvas();
+
+  function createFirework(x, y) {
+    const colors = [
+      "#f6d58d",
+      "#e9b95f",
+      "#fff1c8",
+      "#d6a0a0",
+      "#ffffff"
+    ];
+
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const count = 65;
+
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count;
+      const speed = Math.random() * 4 + 1.5;
+
+      particles.push({
         x,
         y,
-        Math.random() * 2 + 0.5,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        size: Math.random() * 2.5 + 1,
+        color,
+        gravity: 0.035
+      });
+    }
+  }
+
+  function drawFireworks(timestamp) {
+    if (!fireworksRunning) return;
+
+    const elapsed = timestamp - fireworksStartTime;
+
+    fireworksCtx.clearRect(
+      0, 0, window.innerWidth, window.innerHeight
+    );
+
+    particles.forEach(particle => {
+      particle.x += particle.vx;
+      particle.y += particle.vy;
+      particle.vy += particle.gravity;
+      particle.alpha -= 0.012;
+
+      fireworksCtx.globalAlpha = Math.max(0, particle.alpha);
+      fireworksCtx.fillStyle = particle.color;
+
+      fireworksCtx.beginPath();
+      fireworksCtx.arc(
+        particle.x,
+        particle.y,
+        particle.size,
         0,
         Math.PI * 2
       );
 
-      scratchContext.fill();
+      fireworksCtx.fill();
+    });
 
-    }
+    fireworksCtx.globalAlpha = 1;
 
-    // Text on scratch surface.
+    particles = particles.filter(particle => particle.alpha > 0);
 
-    scratchContext.textAlign = "center";
-    scratchContext.fillStyle = "#422719";
-
-    scratchContext.font =
-      "600 12px Montserrat, sans-serif";
-
-    scratchContext.fillText(
-      "A SPECIAL INVITATION",
-      rect.width / 2,
-      rect.height / 2 - 28
-    );
-
-    scratchContext.font =
-      "italic 35px Georgia, serif";
-
-    scratchContext.fillText(
-      "Scratch to Reveal",
-      rect.width / 2,
-      rect.height / 2 + 16
-    );
-
-    scratchContext.font =
-      "12px Montserrat, sans-serif";
-
-    scratchContext.fillText(
-      "✧ KHUSHI & AKHILESH ✧",
-      rect.width / 2,
-      rect.height / 2 + 48
-    );
-
-    // Inner border.
-
-    scratchContext.globalAlpha = 0.2;
-    scratchContext.strokeStyle = "#fff5d8";
-    scratchContext.lineWidth = 1;
-
-    scratchContext.strokeRect(
-      12,
-      12,
-      rect.width - 24,
-      rect.height - 24
-    );
-
-    scratchContext.globalAlpha = 1;
-
-  }
-
-
-  // =====================================
-  // SCRATCH ACTION
-  // =====================================
-
-  function scratchAt(event) {
-
-    if (
-      !pointerDown ||
-      scratchRevealed ||
-      !scratchContext
-    ) {
-      return;
-    }
-
-    const rect = scratchCanvas.getBoundingClientRect();
-
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-
-    scratchContext.globalCompositeOperation =
-      "destination-out";
-
-    scratchContext.beginPath();
-
-    scratchContext.arc(
-      x,
-      y,
-      24,
-      0,
-      Math.PI * 2
-    );
-
-    scratchContext.fill();
-
-    checkScratchProgress();
-
-  }
-
-
-  // =====================================
-  // CHECK SCRATCH PROGRESS
-  // =====================================
-
-  function checkScratchProgress() {
-
-    if (!scratchContext || scratchRevealed) {
-      return;
-    }
-
-    const pixels = scratchContext.getImageData(
-      0,
-      0,
-      scratchCanvas.width,
-      scratchCanvas.height
-    ).data;
-
-    const step = 24;
-
-    let transparent = 0;
-    let samples = 0;
-
-    for (
-      let y = 0;
-      y < scratchCanvas.height;
-      y += step
-    ) {
-
-      for (
-        let x = 0;
-        x < scratchCanvas.width;
-        x += step
-      ) {
-
-        const alphaIndex =
-          (y * scratchCanvas.width + x) * 4 + 3;
-
-        if (pixels[alphaIndex] < 100) {
-          transparent++;
-        }
-
-        samples++;
-
-      }
-
-    }
-
-    const progress = samples
-      ? transparent / samples
-      : 0;
-
-    if (progress > 0.38) {
-      revealScratchCard();
-    }
-
-  }
-
-
-  // =====================================
-  // REVEAL SCRATCH CARD
-  // =====================================
-
-  function revealScratchCard() {
-
-    if (scratchRevealed) {
-      return;
-    }
-
-    scratchRevealed = true;
-    pointerDown = false;
-
-    scratchCanvas.style.transition = "opacity .6s ease";
-    scratchCanvas.style.opacity = "0";
-
-    scratchHint.textContent =
-      "The celebration awaits you ♡";
-
-    window.setTimeout(() => {
-
-      scratchCanvas.style.display = "none";
-
-      showVenueReveal();
-
-    }, 650);
-
-  }
-
-
-  // =====================================
-  // FULLSCREEN VENUE REVEAL
-  // =====================================
-
-  function showVenueReveal() {
-
-    venueFullscreen.classList.add("show");
-
-    venueFullscreen.setAttribute(
-      "aria-hidden",
-      "false"
-    );
-
-    clearTimeout(venueTimer);
-
-    venueTimer = window.setTimeout(() => {
-
-      venueFullscreen.classList.remove("show");
-
-      venueFullscreen.setAttribute(
-        "aria-hidden",
-        "true"
+    if (Math.random() < 0.09) {
+      createFirework(
+        Math.random() * window.innerWidth,
+        Math.random() * window.innerHeight * 0.65
       );
+    }
 
-    }, 2800);
+    if (elapsed >= 4000) {
+      stopFireworks();
+      return;
+    }
 
+    fireworksFrame = requestAnimationFrame(drawFireworks);
   }
 
+  function startFireworks() {
+    stopFireworks();
+    resizeFireworksCanvas();
 
-  // =====================================
-  // SCRATCH POINTER EVENTS
-  // =====================================
+    particles = [];
+    fireworksRunning = true;
+    fireworksStartTime = performance.now();
 
-  scratchCanvas.addEventListener(
-    "pointerdown",
-    (event) => {
+    fireworksCanvas.classList.add("active");
 
-      if (scratchRevealed) {
-        return;
-      }
+    createFirework(window.innerWidth * 0.25, window.innerHeight * 0.3);
+    createFirework(window.innerWidth * 0.75, window.innerHeight * 0.25);
+    createFirework(window.innerWidth * 0.5, window.innerHeight * 0.45);
 
-      pointerDown = true;
+    fireworksFrame = requestAnimationFrame(drawFireworks);
+  }
 
-      scratchCanvas.setPointerCapture(
-        event.pointerId
-      );
+  function stopFireworks() {
+    fireworksRunning = false;
 
-      scratchAt(event);
-
+    if (fireworksFrame !== null) {
+      cancelAnimationFrame(fireworksFrame);
+      fireworksFrame = null;
     }
-  );
 
-  scratchCanvas.addEventListener(
-    "pointermove",
-    scratchAt
-  );
+    particles = [];
 
-  [
-    "pointerup",
-    "pointercancel",
-    "lostpointercapture"
-  ].forEach((type) => {
-
-    scratchCanvas.addEventListener(
-      type,
-      () => {
-        pointerDown = false;
-      }
+    fireworksCtx.clearRect(
+      0, 0, window.innerWidth, window.innerHeight
     );
 
-  });
+    fireworksCanvas.classList.remove("active");
+  }
 
+  /* ----------------------------------
+     SCROLL REVEAL
+  ---------------------------------- */
 
-  // =====================================
-  // SCROLL ANIMATIONS
-  // =====================================
-
-  function initializeRevealAnimations() {
-
-    const elements = document.querySelectorAll(
+  function setupScrollReveal() {
+    const revealElements = document.querySelectorAll(
       "#mainInvitation .reveal"
     );
 
     if (!("IntersectionObserver" in window)) {
-
-      elements.forEach((element) => {
+      revealElements.forEach(element => {
         element.classList.add("visible");
       });
-
       return;
     }
 
-    const observer = new IntersectionObserver(
-
-      (entries, currentObserver) => {
-
-        entries.forEach((entry) => {
-
-          if (entry.isIntersecting) {
-
-            entry.target.classList.add("visible");
-
-            currentObserver.unobserve(
-              entry.target
-            );
-
-          }
-
-        });
-
-      },
-
-      {
-        threshold: 0.12,
-        rootMargin: "0px 0px -40px 0px"
-      }
-
-    );
-
-    elements.forEach((element) => {
-      observer.observe(element);
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12
     });
 
+    revealElements.forEach(element => observer.observe(element));
   }
 
+  /* ----------------------------------
+     KEEP LANGUAGE LABELS IN SYNC
+  ---------------------------------- */
 
-  // =====================================
-  // RESIZE HANDLING
-  // =====================================
+  document.querySelectorAll(".lang-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      updateMusicButton();
 
-  // Avoid resetting the scratch card after
-  // the visitor has started scratching it.
-
-  window.addEventListener("resize", () => {
-
-    if (
-      scratchStarted ||
-      scratchRevealed ||
-      mainInvitation.hidden
-    ) {
-      return;
-    }
-
-    clearTimeout(resizeTimer);
-
-    resizeTimer = window.setTimeout(
-      initializeScratchCard,
-      250
-    );
-
+      if (!scratchRevealed) {
+        scratchHint.textContent = currentLanguage === "hi"
+          ? "अपनी उंगली या माउस से खुरचें ✨"
+          : "Use your finger or mouse to scratch ✨";
+      }
+    });
   });
 
+  updateMusicButton();
 });
